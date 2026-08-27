@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A message for you</title>
+
+<!-- ============================================================
+  EDIT ME: change the two lines below before you deploy.
+  FRIEND_NAME  -> the person you're sending this to
+  YOUR_NAME    -> how you want to sign off
+============================================================= -->
+<script>
+  window.FRIEND_NAME = "Navya";
+  window.YOUR_NAME = "Ravikiran";
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --blush: #FFF1F4;
+    --blush-2: #FFE3EA;
+    --rose-deep: #C6284A;
+    --rose: #E8577B;
+    --petal: #FFB6C9;
+    --gold: #E8A33D;
+    --plum: #4A2436;
+    --dim: #B07D8E;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    background: var(--blush);
+    color: var(--plum);
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 400;
+  }
+  body.locked{
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  .sky{
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 15% -10%, rgba(232,87,123,0.14), transparent 55%),
+      radial-gradient(ellipse at 90% 100%, rgba(255,182,201,0.35), transparent 55%),
+      var(--blush);
+    z-index: -2;
+  }
+
+  /* soft drifting petals in the background, always on */
+  .ambient-petal{
+    position: fixed;
+    z-index: -1;
+    font-size: 16px;
+    opacity: 0.35;
+    animation: drift linear infinite;
+  }
+  @keyframes drift{
+    from{ transform: translateY(-10vh) rotate(0deg); }
+    to{ transform: translateY(110vh) rotate(360deg); }
+  }
+
+  /* ================= surprise gate ================= */
+  .gate{
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--blush);
+    transition: opacity 0.7s ease;
+  }
+  .gate.hidden{
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .gate-label{
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 34px;
+    opacity: 0;
+    animation: rise-in 0.8s ease forwards 0.2s;
+  }
+
+  .box-btn{
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    width: 170px;
+    height: 170px;
+    position: relative;
+    opacity: 0;
+    animation: rise-in 0.8s ease forwards 0.4s, bob 3s ease-in-out infinite 1.2s;
+  }
+  .box-btn:focus-visible{
+    outline: 2px solid var(--rose-deep);
+    outline-offset: 8px;
+    border-radius: 12px;
+  }
+
+  .box-body{
+    position: absolute;
+    left: 14px; right: 14px;
+    top: 60px; bottom: 12px;
+    background: linear-gradient(160deg, var(--rose), var(--rose-deep));
+    border-radius: 6px 6px 12px 12px;
+    box-shadow: 0 14px 30px rgba(198,40,74,0.28);
+    transition: transform 0.5s ease 0.1s, opacity 0.5s ease 0.2s;
+  }
+  .box-body::before{
+    content:"";
+    position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    width: 10px;
+    transform: translateX(-50%);
+    background: var(--gold);
+    opacity: 0.9;
+  }
+
+  .box-lid{
+    position: absolute;
+    left: 4px; right: 4px;
+    top: 34px;
+    height: 30px;
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose));
+    border-radius: 6px;
+    transform-origin: left center;
+    transition: transform 0.55s cubic-bezier(.3,1.4,.4,1), opacity 0.5s ease 0.15s;
+    box-shadow: 0 4px 14px rgba(198,40,74,0.2);
+  }
+  .box-lid::before{
+    content:"";
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 34px; height: 34px;
+    transform: translate(-50%,-50%) rotate(45deg);
+    background: var(--gold);
+    border-radius: 4px;
+  }
+
+  .gate-hint{
+    margin-top: 30px;
+    font-size: 14px;
+    color: var(--dim);
+    opacity: 0;
+    animation: rise-in 0.8s ease forwards 0.6s;
+  }
+
+  .box-btn.opened{ animation: none; }
+  .box-btn.opened .box-lid{
+    transform: rotate(-120deg) translate(-8px, -6px);
+    opacity: 0;
+  }
+  .box-btn.opened .box-body{
+    transform: scale(0.92);
+    opacity: 0;
+  }
+
+  @keyframes bob{
+    0%, 100%{ transform: translateY(0); }
+    50%{ transform: translateY(-6px); }
+  }
+  @keyframes rise-in{
+    from{ opacity: 0; transform: translateY(14px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  /* rose burst particles */
+  .burst-petal{
+    position: fixed;
+    left: 50%;
+    top: 46%;
+    font-size: 22px;
+    z-index: 25;
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: burst 1.4s cubic-bezier(.15,.8,.3,1) forwards;
+  }
+  @keyframes burst{
+    0%{
+      transform: translate(-50%,-50%) scale(0.4) rotate(0deg);
+      opacity: 1;
+    }
+    100%{
+      transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(var(--rot));
+      opacity: 0;
+    }
+  }
+
+  /* ================= main content ================= */
+  main{
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 10vh 24px 14vh;
+  }
+
+  .eyebrow, main h1, .bubble, .closing, .footer-note{
+    opacity: 0;
+  }
+
+  body.revealed .eyebrow{ animation: rise 0.8s ease forwards 0.1s; }
+  body.revealed main h1{ animation: rise 0.9s ease forwards 0.25s; }
+  body.revealed .bubble:nth-child(1){ animation: rise 0.7s ease forwards 0.5s; }
+  body.revealed .bubble:nth-child(2){ animation: rise 0.7s ease forwards 0.75s; }
+  body.revealed .bubble:nth-child(3){ animation: rise 0.7s ease forwards 1s; }
+  body.revealed .bubble:nth-child(4){ animation: rise 0.7s ease forwards 1.25s; }
+  body.revealed .closing{ animation: rise 0.8s ease forwards 1.5s; }
+  body.revealed .footer-note{ animation: rise 0.8s ease forwards 1.7s; }
+
+  .eyebrow{
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 18px;
+  }
+
+  h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(34px, 7vw, 54px);
+    line-height: 1.15;
+    margin: 0 0 48px;
+    color: var(--rose-deep);
+  }
+  h1 span{
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .thread{
+    position: relative;
+    padding-left: 28px;
+    margin: 0 0 56px;
+  }
+  .thread::before{
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    bottom: 6px;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(198,40,74,0.2) 12%, rgba(198,40,74,0.2) 88%, transparent);
+  }
+
+  .bubble{
+    position: relative;
+    margin-bottom: 34px;
+  }
+  .bubble::before{
+    content: "";
+    position: absolute;
+    left: -28px;
+    top: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--rose);
+    box-shadow: 0 0 0 4px rgba(232,87,123,0.14);
+  }
+  .bubble p{
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--plum);
+    margin: 0;
+    max-width: 46ch;
+  }
+  .bubble .day{
+    display:block;
+    font-size: 12px;
+    color: var(--dim);
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+  }
+
+  .bubble.final::before{
+    background: var(--gold);
+    box-shadow: 0 0 0 4px rgba(232,163,61,0.18);
+  }
+  .bubble.final p{
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 21px;
+    color: var(--rose-deep);
+  }
+
+  .closing p{
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--plum);
+  }
+  .signoff{
+    margin-top: 40px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--rose-deep);
+  }
+
+  .footer-note{
+    margin-top: 90px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(198,40,74,0.15);
+    font-size: 13px;
+    color: var(--dim);
+  }
+
+  @keyframes rise{
+    from{ opacity: 0; transform: translateY(14px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+    .eyebrow, main h1, .bubble, .closing, .footer-note{ opacity: 1 !important; transform: none !important; }
+    .gate.hidden{ display: none; }
+    .ambient-petal, .burst-petal{ display: none; }
+  }
+
+  ::selection{ background: var(--petal); color: var(--rose-deep); }
+</style>
+</head>
+<body class="locked">
+
+<div class="sky"></div>
+<div id="ambient"></div>
+
+<div class="gate" id="gate">
+  <div class="gate-label">you have something waiting</div>
+  <button class="box-btn" id="openBox" aria-label="Open your surprise">
+    <div class="box-body"></div>
+    <div class="box-lid"></div>
+  </button>
+  <div class="gate-hint">tap the box to open it</div>
+</div>
+
+<main>
+  <div class="eyebrow">a message, sent late at night</div>
+
+  <h1>Hey <span id="nameSlot">Friend</span>, this one's for <span>you</span>.</h1>
+
+  <div class="thread">
+    <div class="bubble">
+      <span class="day">lately</span>
+      <p>I keep noticing how much of my day ends up in our chat &mdash; some random thought, a meme, just checking in. It adds up to a lot of hours, actually.</p>
+    </div>
+    <div class="bubble">
+      <span class="day">the honest part</span>
+      <p>It's been a while since I've spent this much time talking to one person. I don't say that lightly &mdash; it just doesn't happen often for me.</p>
+    </div>
+    <div class="bubble">
+      <span class="day">what I actually mean</span>
+      <p>I really like spending time with you, even through a screen. And I'm genuinely looking forward to the day this turns into an actual, in-person hangout &mdash; no typing required.</p>
+    </div>
+    <div class="bubble final">
+      <p>Until then &mdash; thank you for being a good friend.</p>
+    </div>
+  </div>
+
+  <div class="closing">
+    <p>No occasion for this, just wanted you to know. Talk soon.</p>
+    <div class="signoff" id="signSlot">&mdash; Me</div>
+  </div>
+
+  <div class="footer-note">made this instead of just texting it to you.</div>
+</main>
+
+<script>
+  document.getElementById('nameSlot').textContent = window.FRIEND_NAME || 'Friend';
+  document.getElementById('signSlot').textContent = '— ' + (window.YOUR_NAME || 'Me');
+
+  // gentle ambient petals always drifting in the background
+  const ambient = document.getElementById('ambient');
+  const ambientEmojis = ['🌸','🌹','🌷'];
+  for(let i=0; i<14; i++){
+    const p = document.createElement('div');
+    p.className = 'ambient-petal';
+    p.textContent = ambientEmojis[Math.floor(Math.random()*ambientEmojis.length)];
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.animationDuration = (10 + Math.random()*10) + 's';
+    p.style.animationDelay = (Math.random()*10) + 's';
+    ambient.appendChild(p);
+  }
+
+  // surprise box gate
+  const gate = document.getElementById('gate');
+  const box = document.getElementById('openBox');
+  let opened = false;
+
+  function burstFlowers(){
+    const emojis = ['🌹','🌹','🌸','🌷','💮'];
+    const count = 26;
+    for(let i=0; i<count; i++){
+      const f = document.createElement('div');
+      f.className = 'burst-petal';
+      f.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      const angle = Math.random()*Math.PI*2;
+      const dist = 140 + Math.random()*260;
+      const tx = Math.cos(angle)*dist + 'px';
+      const ty = (Math.sin(angle)*dist - 120) + 'px'; // bias upward
+      const rot = (Math.random()*360 - 180) + 'deg';
+      f.style.setProperty('--tx', tx);
+      f.style.setProperty('--ty', ty);
+      f.style.setProperty('--rot', rot);
+      f.style.fontSize = (16 + Math.random()*16) + 'px';
+      f.style.animationDelay = (Math.random()*0.15) + 's';
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 1700);
+    }
+  }
+
+  function openSurprise(){
+    if(opened) return;
+    opened = true;
+    box.classList.add('opened');
+    burstFlowers();
+    setTimeout(() => {
+      gate.classList.add('hidden');
+      document.body.classList.remove('locked');
+      document.body.classList.add('revealed');
+    }, 550);
+  }
+
+  box.addEventListener('click', openSurprise);
+  box.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      openSurprise();
+    }
+  });
+</script>
+
+</body>
+</html>
